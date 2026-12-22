@@ -1,0 +1,8 @@
+services:
+  weather-radar:
+    build: .
+    image: weather-radar
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"

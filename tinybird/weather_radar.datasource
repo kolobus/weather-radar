@@ -1,0 +1,44 @@
+# Tinybird datasource for weather-radar events.
+# Apply with: tb push tinybird/weather_radar.datasource
+# (or let it be created automatically from the first event).
+
+SCHEMA >
+    `timestamp` DateTime64(3) `json:$.timestamp`,
+    `received_at` DateTime64(3) `json:$.received_at`,
+    `station_type` Nullable(String) `json:$.station_type`,
+    `model` Nullable(String) `json:$.model`,
+    `freq` Nullable(String) `json:$.freq`,
+    `interval_s` Nullable(Int32) `json:$.interval_s`,
+    `temp_c` Nullable(Float64) `json:$.temp_c`,
+    `temp_indoor_c` Nullable(Float64) `json:$.temp_indoor_c`,
+    `humidity` Nullable(Float64) `json:$.humidity`,
+    `humidity_indoor` Nullable(Float64) `json:$.humidity_indoor`,
+    `wind_dir` Nullable(Float64) `json:$.wind_dir`,
+    `wind_dir_avg10m` Nullable(Float64) `json:$.wind_dir_avg10m`,
+    `wind_speed_ms` Nullable(Float64) `json:$.wind_speed_ms`,
+    `wind_gust_ms` Nullable(Float64) `json:$.wind_gust_ms`,
+    `max_daily_gust_ms` Nullable(Float64) `json:$.max_daily_gust_ms`,
+    `baro_rel_mmhg` Nullable(Float64) `json:$.baro_rel_mmhg`,
+    `baro_abs_mmhg` Nullable(Float64) `json:$.baro_abs_mmhg`,
+    `solar_radiation` Nullable(Float64) `json:$.solar_radiation`,
+    `uv_index` Nullable(Float64) `json:$.uv_index`,
+    `rain_rate_mm` Nullable(Float64) `json:$.rain_rate_mm`,
+    `rain_event_mm` Nullable(Float64) `json:$.rain_event_mm`,
+    `rain_hourly_mm` Nullable(Float64) `json:$.rain_hourly_mm`,
+    `rain_daily_mm` Nullable(Float64) `json:$.rain_daily_mm`,
+    `rain_weekly_mm` Nullable(Float64) `json:$.rain_weekly_mm`,
+    `rain_monthly_mm` Nullable(Float64) `json:$.rain_monthly_mm`,
+    `rain_yearly_mm` Nullable(Float64) `json:$.rain_yearly_mm`,
+    `rain_total_mm` Nullable(Float64) `json:$.rain_total_mm`,
+    `rain_24h_mm` Nullable(Float64) `json:$.rain_24h_mm`,
+    `rain_state` Nullable(Int32) `json:$.rain_state`,
+    `lightning_count` Nullable(Int32) `json:$.lightning_count`,
+    `lightning_distance_km` Nullable(Float64) `json:$.lightning_distance_km`,
+    `lightning_time` Nullable(Int64) `json:$.lightning_time`,
+    `ws90_cap_volt` Nullable(Float64) `json:$.ws90_cap_volt`,
+    `ws90_batt_v` Nullable(Float64) `json:$.ws90_batt_v`,
+    `wh57_batt` Nullable(Float64) `json:$.wh57_batt`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
+ENGINE_SORTING_KEY "timestamp"
