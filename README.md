@@ -48,10 +48,10 @@ Copy `.env.example` to `.env` and fill in the two required values.
    `TINYBIRD_HOST` to it).
 2. Create a **token** with append rights to the datasource and put it in
    `TINYBIRD_TOKEN`.
-3. Create the datasource. Either push the schema in
+3. Create the datasource by deploying the schema in
    [`tinybird/weather_radar.datasource`](tinybird/weather_radar.datasource) with
-   `tb push`, or just start the service — the first event creates it by
-   inference. The provided schema is recommended so column types are explicit.
+   the Tinybird CLI (`tinybird deploy`). The Events API does not create a
+   datasource on its own: events for one that does not exist are rejected.
 
 ## Run
 

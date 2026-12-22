@@ -5,22 +5,19 @@
 export interface WeatherEvent {
   timestamp: string; // ISO 8601 UTC, from the station's dateutc (receive time if absent)
   received_at: string; // ISO 8601 UTC, when this service accepted the report
-  station_type: string | null;
-  model: string | null;
-  freq: string | null;
-  interval_s: number | null;
   temp_c: number | null;
   temp_indoor_c: number | null;
   humidity: number | null;
   humidity_indoor: number | null;
+  vpd: number | null; // kPa, as sent
+  baro_rel_mmhg: number | null;
+  baro_abs_mmhg: number | null;
   wind_dir: number | null;
   wind_dir_avg10m: number | null;
   wind_speed_ms: number | null;
   wind_gust_ms: number | null;
   max_daily_gust_ms: number | null;
-  baro_rel_mmhg: number | null;
-  baro_abs_mmhg: number | null;
-  solar_radiation: number | null; // W/m², already metric
+  solar_radiation: number | null; // W/m², as sent
   uv_index: number | null;
   rain_rate_mm: number | null;
   rain_event_mm: number | null;
@@ -30,20 +27,22 @@ export interface WeatherEvent {
   rain_monthly_mm: number | null;
   rain_yearly_mm: number | null;
   rain_total_mm: number | null;
-  rain_24h_mm: number | null;
-  rain_state: number | null;
   lightning_count: number | null;
-  lightning_distance_km: number | null;
+  lightning_distance: number | null; // km, as sent
   lightning_time: number | null;
+  rain_state: number | null;
+  rain_24h_mm: number | null;
   ws90_cap_volt: number | null;
   ws90_batt_v: number | null;
   wh57_batt: number | null;
 }
 
-const fToC = (f: number | null): number | null => (f === null ? null : ((f - 32) * 5) / 9);
-const mphToMs = (mph: number | null): number | null => (mph === null ? null : mph * 0.44704);
-const inhgToMmhg = (inhg: number | null): number | null => (inhg === null ? null : inhg * 25.4);
-const inToMm = (inch: number | null): number | null => (inch === null ? null : inch * 25.4);
+// Converted values are kept to two decimals.
+const round2 = (v: number): number => Math.round(v * 100) / 100;
+const fToC = (f: number | null): number | null => (f === null ? null : round2(((f - 32) * 5) / 9));
+const mphToMs = (mph: number | null): number | null => (mph === null ? null : round2(mph * 0.44704));
+const inhgToMmhg = (inhg: number | null): number | null => (inhg === null ? null : round2(inhg * 25.4));
+const inToMm = (inch: number | null): number | null => (inch === null ? null : round2(inch * 25.4));
 
 function num(p: URLSearchParams, key: string): number | null {
   const raw = p.get(key);
@@ -60,11 +59,6 @@ function first(p: URLSearchParams, ...keys: string[]): number | null {
     if (value !== null) return value;
   }
   return null;
-}
-
-function str(p: URLSearchParams, key: string): string | null {
-  const value = p.get(key);
-  return value !== null && value.trim() !== "" ? value : null;
 }
 
 // Ecowitt dateutc is "YYYY-MM-DD HH:MM:SS" in UTC. Returns ISO 8601, falling back
@@ -84,21 +78,18 @@ export function parseReport(body: string, receivedAt: Date): WeatherEvent {
   return {
     timestamp: parseTimestamp(p.get("dateutc"), received),
     received_at: received,
-    station_type: str(p, "stationtype"),
-    model: str(p, "model"),
-    freq: str(p, "freq"),
-    interval_s: num(p, "interval"),
     temp_c: fToC(num(p, "tempf")),
     temp_indoor_c: fToC(num(p, "tempinf")),
     humidity: num(p, "humidity"),
     humidity_indoor: num(p, "humidityin"),
+    vpd: num(p, "vpd"),
+    baro_rel_mmhg: inhgToMmhg(num(p, "baromrelin")),
+    baro_abs_mmhg: inhgToMmhg(num(p, "baromabsin")),
     wind_dir: num(p, "winddir"),
     wind_dir_avg10m: num(p, "winddir_avg10m"),
     wind_speed_ms: mphToMs(num(p, "windspeedmph")),
     wind_gust_ms: mphToMs(num(p, "windgustmph")),
     max_daily_gust_ms: mphToMs(num(p, "maxdailygust")),
-    baro_rel_mmhg: inhgToMmhg(num(p, "baromrelin")),
-    baro_abs_mmhg: inhgToMmhg(num(p, "baromabsin")),
     solar_radiation: num(p, "solarradiation"),
     uv_index: num(p, "uv"),
     rain_rate_mm: inToMm(first(p, "rainratein", "rrain_piezo")),
@@ -109,11 +100,11 @@ export function parseReport(body: string, receivedAt: Date): WeatherEvent {
     rain_monthly_mm: inToMm(first(p, "monthlyrainin", "mrain_piezo")),
     rain_yearly_mm: inToMm(first(p, "yearlyrainin", "yrain_piezo")),
     rain_total_mm: inToMm(first(p, "totalrainin", "total_piezo")),
-    rain_24h_mm: inToMm(num(p, "last24hrain_piezo")),
-    rain_state: num(p, "srain_piezo"),
     lightning_count: num(p, "lightning_num"),
-    lightning_distance_km: num(p, "lightning"),
+    lightning_distance: num(p, "lightning"),
     lightning_time: num(p, "lightning_time"),
+    rain_state: num(p, "srain_piezo"),
+    rain_24h_mm: inToMm(num(p, "last24hrain_piezo")),
     ws90_cap_volt: num(p, "ws90cap_volt"),
     ws90_batt_v: num(p, "wh90batt"),
     wh57_batt: num(p, "wh57batt"),
