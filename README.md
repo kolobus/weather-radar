@@ -68,7 +68,7 @@ With Docker Compose:
 docker compose up --build
 ```
 
-Locally (Node 24+ runs the TypeScript sources directly):
+Locally (Node 26+ runs the TypeScript sources directly):
 
 ```sh
 npm install
