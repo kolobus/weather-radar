@@ -132,5 +132,4 @@ curl -s -X POST "http://localhost:8080/api/weather/report" \
 
 ## License
 
-No license is included. Add one before publishing if you intend others to reuse
-the code.
+MIT — see [LICENSE](LICENSE).

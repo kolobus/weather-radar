@@ -2,6 +2,7 @@
   "name": "weather-radar",
   "version": "1.0.0",
   "description": "Accept Ecowitt-protocol weather reports over HTTP and forward them to Tinybird as events.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=24"
